@@ -5,7 +5,7 @@
 以下範例在 PowerShell 執行，先將變數設為實際解壓位置：
 
 ```powershell
-$ezpub = "C:\path\to\ezpub-0.4.0-windows-amd64.exe"
+$ezpub = "C:\path\to\ezpub-0.4.1-windows-amd64.exe"
 & $ezpub version
 & $ezpub gui .\novel.txt
 ```
@@ -119,6 +119,8 @@ start_line	level	title	skip_heading
 未指定 `-o` 時，ezPub 會依 EasyPub 設定決定輸出位置：`AdvancedOptions.outputtosrc` 為 `1` 時輸出到來源檔同目錄，否則優先使用 `RecentOptions.outputfolder`。
 
 ## 插圖與字型
+
+封面在包內預設使用 `images/cover.<副檔名>`；若與插圖同名，會改用未占用的 `cover-N.<副檔名>`，同步封面引用並保留插圖原名。
 
 建立可編輯的插圖清單：
 

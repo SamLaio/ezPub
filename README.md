@@ -4,11 +4,11 @@
 
 ezPub 是 EasyPub 工作流的 Go 重製版，可讀取舊 EasyPub `config.xml` 中已支援的設定。它目前只製作 EPUB，不提供 MOBI／AZW3 或 KindleGen。
 
-目前版本：**0.4.0**。版本異動見 [CHANGELOG](CHANGELOG.md)。
+目前版本：**0.4.1**。版本異動見 [CHANGELOG](CHANGELOG.md)。
 
 ## 下載與快速開始
 
-從 [Releases](https://github.com/SamLaio/ezPub/releases) 下載 Windows amd64 ZIP，完整解壓，保留執行檔旁的 `tools/` 資料夾。雙擊 `ezpub-0.4.0-windows-amd64.exe` 開啟 GUI；一般使用不需安裝 Go。
+從 [Releases](https://github.com/SamLaio/ezPub/releases) 下載 Windows amd64 ZIP，完整解壓，保留執行檔旁的 `tools/` 資料夾。雙擊 `ezpub-0.4.1-windows-amd64.exe` 開啟 GUI；一般使用不需安裝 Go。
 
 1. 開啟 TXT，確認文字編碼與書名、作者。
 2. 檢查章節清單，修正誤判或漏掉的章節。
@@ -26,7 +26,7 @@ GUI 的主要工作區包含章節、版式、字體、書籍資料、定制 CSS
 在解壓目錄執行：
 
 ```powershell
-.\ezpub-0.4.0-windows-amd64.exe build .\novel.txt -o .\novel.epub -title "書名" -author "作者"
+.\ezpub-0.4.1-windows-amd64.exe build .\novel.txt -o .\novel.epub -title "書名" -author "作者"
 ```
 
 若檔名為 `書名 - 作者.txt`，未指定書名與作者時可由檔名拆出。舊 Big5／CP950 文字建議明確加 `-encoding big5` 或 `-encoding cp950`，避免自動辨識誤判。
@@ -43,7 +43,7 @@ GUI 的主要工作區包含章節、版式、字體、書籍資料、定制 CSS
 
 ## 輸出與限制
 
-輸出包含 EPUB3 nav、相容用 NCX、書內目錄與封面。未指定識別碼時建立 UUID，OPF 與 NCX 共用。文字、樣式、圖片、字型分別歸位至 `text/`、`styles/`、`images/`、`fonts/`；OPF、NCX 留在 package root。
+輸出包含 EPUB3 nav、相容用 NCX、書內目錄與封面。未指定識別碼時建立 UUID，OPF 與 NCX 共用。文字、樣式、圖片、字型分別歸位至 `text/`、`styles/`、`images/`、`fonts/`；OPF、NCX 留在 package root。 封面若與插圖同名，會改用未占用的 `cover-N` 檔名，同步 OPF 與封面頁引用，保留插圖原名與內容。
 
 章節自動偵測需人工回讀，尤其原稿格式不一致時；可匯出 TSV 調整。程式不會自動簡轉正。嵌入字型前應確認使用權限；子集化需隨附或自行提供 pyftsubset。
 
@@ -62,7 +62,7 @@ go test ./...
 Windows GUI 建置：
 
 ```powershell
-go build -ldflags="-H=windowsgui" -o .\release\ezpub-0.4.0-windows-amd64.exe .\cmd\ezpub
+go build -ldflags="-H=windowsgui" -o .\release\ezpub-0.4.1-windows-amd64.exe .\cmd\ezpub
 ```
 
 GUI 版不開命令列視窗；需要查看 CLI help 時也可用 `go run`。顯示文字與預設規則集中在 `internal/lang/lang.go`。本專案重建工作流，不反編譯舊 EasyPub，也不逐行移植舊 .NET 程式。

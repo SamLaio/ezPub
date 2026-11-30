@@ -95,7 +95,16 @@ func Write(path string, bk *book.Book) error {
 
 	coverImageHref := ""
 	if bk.CoverPath != "" {
-		name := "images/cover" + strings.ToLower(filepath.Ext(bk.CoverPath))
+		ext := strings.ToLower(filepath.Ext(bk.CoverPath))
+		imageNames := map[string]bool{}
+		for _, imagePath := range bk.Images {
+			imageNames[strings.ToLower(filepath.Base(imagePath))] = true
+		}
+		base := "cover" + ext
+		for suffix := 1; imageNames[strings.ToLower(base)]; suffix++ {
+			base = fmt.Sprintf("cover-%d%s", suffix, ext)
+		}
+		name := "images/" + base
 		if err := addFile(zw, "EPUB/"+name, bk.CoverPath); err != nil {
 			return err
 		}
