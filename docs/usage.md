@@ -5,7 +5,7 @@
 以下範例在 PowerShell 執行，先將變數設為實際解壓位置：
 
 ```powershell
-$ezpub = "C:\path\to\ezpub-0.4.1-windows-amd64.exe"
+$ezpub = "C:\path\to\ezpub-0.4.2-windows-amd64.exe"
 & $ezpub version
 & $ezpub gui .\novel.txt
 ```
@@ -81,6 +81,8 @@ h1, h2, h3, h4, h5, h6, .booktitle, .bookauthor, .titletoc, .title {
 舊自訂CSS若在 `font-family` 宣告中引用 `ezpub-font-1`／`ezpub-font-2`，建書時會依所選字型順序同步改為完整檔名；註解、其他屬性的字串及URL不改。若使用字型自己的家族名稱，就需自行撰寫相符的 `@font-face`，例如在包內 `styles/style.css` 以 `../fonts/body.otf` 引用檔案。嵌入成功不等於CSS已套用，應核對字型家族、相對路徑與正文實際使用的選擇器。ezPub沒有固定採用個人字型資料夾或CSS的全域預設。
 
 ## 章節處理
+
+Windows GUI 的章節清單可雙擊編輯章名；按「確定」回填目前輸入的章名，未改名時保留原名，按「取消」不套用此次修改。完成清單調整後按「保存修改」套用章節表。
 
 先匯出章節表：
 

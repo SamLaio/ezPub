@@ -4,6 +4,12 @@
 
 ## 未發布
 
+## 0.4.2 - 2026-12-15
+
+- 新增專案原創的書本／書籤圖示，嵌入 16～256 像素多尺寸 Windows 圖示資源，並套用至主視窗與工作列；保留 Common Controls 與 DPI manifest，提供 `go generate ./cmd/ezpub` 重建資源。
+
+- 修正 Windows GUI「編輯章節名稱」按確定後反填空字串的問題：在關閉對話框、釋放輸入控制項前保存章名，未修改及改名皆能正確回填；取消仍不套用。新增真實 Windows 對話框回歸測試，使用 `EZPUB_GUI_TEST=1 go test ./cmd/ezpub -run TestChapterTitleDialogResultAfterClose -count=1` 執行，涵蓋原名、改名及取消；舊版可重現前兩者失敗。
+
 ## 0.4.1 - 2026-12-01
 
 - 2026-11-22：封面打包路徑遇到同名插圖時，自動選用未占用的 `cover-N` 名稱，並同步 OPF 與封面頁引用；保留原插圖名稱與內容，避免 ZIP 重複資源。補連續名稱衝突回歸測試。

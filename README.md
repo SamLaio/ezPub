@@ -4,11 +4,11 @@
 
 ezPub 是 EasyPub 工作流的 Go 重製版，可讀取舊 EasyPub `config.xml` 中已支援的設定。它目前只製作 EPUB，不提供 MOBI／AZW3 或 KindleGen。
 
-目前版本：**0.4.1**。版本異動見 [CHANGELOG](CHANGELOG.md)。
+目前版本：**0.4.2**。版本異動見 [CHANGELOG](CHANGELOG.md)。
 
 ## 下載與快速開始
 
-從 [Releases](https://github.com/SamLaio/ezPub/releases) 下載 Windows amd64 ZIP，完整解壓，保留執行檔旁的 `tools/` 資料夾。雙擊 `ezpub-0.4.1-windows-amd64.exe` 開啟 GUI；一般使用不需安裝 Go。
+從 [Releases](https://github.com/SamLaio/ezPub/releases) 下載 Windows amd64 ZIP，完整解壓，保留執行檔旁的 `tools/` 資料夾。雙擊 `ezpub-0.4.2-windows-amd64.exe` 開啟 GUI；一般使用不需安裝 Go。
 
 1. 開啟 TXT，確認文字編碼與書名、作者。
 2. 檢查章節清單，修正誤判或漏掉的章節。
@@ -26,7 +26,7 @@ GUI 的主要工作區包含章節、版式、字體、書籍資料、定制 CSS
 在解壓目錄執行：
 
 ```powershell
-.\ezpub-0.4.1-windows-amd64.exe build .\novel.txt -o .\novel.epub -title "書名" -author "作者"
+.\ezpub-0.4.2-windows-amd64.exe build .\novel.txt -o .\novel.epub -title "書名" -author "作者"
 ```
 
 若檔名為 `書名 - 作者.txt`，未指定書名與作者時可由檔名拆出。舊 Big5／CP950 文字建議明確加 `-encoding big5` 或 `-encoding cp950`，避免自動辨識誤判。
@@ -62,8 +62,12 @@ go test ./...
 Windows GUI 建置：
 
 ```powershell
-go build -ldflags="-H=windowsgui" -o .\release\ezpub-0.4.1-windows-amd64.exe .\cmd\ezpub
+go install github.com/akavel/rsrc@v0.10.2
+go generate ./cmd/ezpub
+go build -ldflags="-H=windowsgui" -o .\release\ezpub-0.4.2-windows-amd64.exe .\cmd\ezpub
 ```
+
+Windows 執行檔及主視窗使用嵌入的書本／書籤圖示，不需另外放置 ICO。圖示來源為專案原創的 `assets/ezpub.svg`，多尺寸 Windows 資源使用 `assets/ezpub.ico`；變更圖示或 manifest 後先重新產生 `rsrc.syso`。
 
 GUI 版不開命令列視窗；需要查看 CLI help 時也可用 `go run`。顯示文字與預設規則集中在 `internal/lang/lang.go`。本專案重建工作流，不反編譯舊 EasyPub，也不逐行移植舊 .NET 程式。
 
@@ -83,6 +87,7 @@ GUI 版不開命令列視窗；需要查看 CLI help 時也可用 `go run`。顯
 
 ### 隨附工具與行為參考
 
+- [rsrc／The rsrc Authors](https://github.com/akavel/rsrc)：僅用於建置時將 manifest 與 ICO 打包為 Windows 資源，採 MIT；不是執行時相依，也不隨附 rsrc 執行檔。應用程式圖示由本專案繪製，無外部圖庫素材。
 - [fontTools／Just van Rossum、Behdad Esfahbod 與貢獻者](https://github.com/fonttools/fonttools)：Windows release 隨附 `tools/pyftsubset.exe`，用於內嵌字型子集化；fontTools 主要採 MIT，所含個別元件依其原授權。它是外部工具，不是 ezPub 自行實作的子集化引擎。
 - EasyPub：TXT 建書流程、GUI 操作與 `config.xml` 相容性參考。依原程式可觀察行為與設定重建，沒有反編譯或逐行移植舊 .NET 程式；目前未有可核實的原作者／官方公開網址，保留工具名稱及相容範圍，不猜測署名。
 - [Sigil](https://github.com/Sigil-Ebook/Sigil) 的 SubsetFonts plugin：子集化流程參考，非必須安裝的 plugin；未將其列為 ezPub 自有引擎。

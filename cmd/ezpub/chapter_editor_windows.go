@@ -347,10 +347,13 @@ func editChapterTitleDialog(owner walk.Form, value string) (string, bool) {
 				Children: []Widget{
 					LineEdit{AssignTo: &titleLE, Text: value},
 					PushButton{AssignTo: &okBtn, Text: "確定", OnClicked: func() {
-						if strings.TrimSpace(titleLE.Text()) == "" {
+						title := strings.TrimSpace(titleLE.Text())
+						if title == "" {
 							walk.MsgBox(dlg, "ezPub", "章節名稱不可為空", walk.MsgBoxIconError)
 							return
 						}
+						// Accept 會釋放控制項，必須先保存輸入值。
+						value = title
 						accepted = true
 						dlg.Accept()
 					}},
@@ -367,7 +370,7 @@ func editChapterTitleDialog(owner walk.Form, value string) (string, bool) {
 	if err != nil || !accepted {
 		return "", false
 	}
-	return strings.TrimSpace(titleLE.Text()), true
+	return value, true
 }
 
 func installChapterEditorShortcuts(dlg *walk.Dialog, adjustLevel func(int)) error {

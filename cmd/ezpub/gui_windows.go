@@ -911,8 +911,14 @@ func showGUI(state *guiState) error {
 		debugLog("chapters exported: %q", out)
 	}
 
+	appIcon, err := walk.NewIconFromResourceId(applicationIconResourceID)
+	if err != nil {
+		return fmt.Errorf("載入應用程式圖示：%w", err)
+	}
+	defer appIcon.Dispose()
 	window := MainWindow{
 		AssignTo:    &mw,
+		Icon:        appIcon,
 		Title:       "ezPub " + lang.Version + " Sam版",
 		Size:        Size{Width: guiWindowWidth, Height: guiWindowHeight},
 		MinSize:     Size{Width: guiWindowWidth, Height: guiWindowHeight},
