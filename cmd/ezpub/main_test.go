@@ -13,6 +13,15 @@ import (
 	"ezpub/internal/config"
 )
 
+func syntheticConfig(t *testing.T) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "config.xml")
+	if err := os.WriteFile(path, []byte("<EasyPubConfig/>"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
 func TestDefaultOutputPathUsesEasyPubOutputFolder(t *testing.T) {
 	cfg := config.Default()
 	cfg.Recent.OutputFolder = filepath.Join("D:", "ebooks")
@@ -50,7 +59,7 @@ func TestBuildRequiresEPUBOutput(t *testing.T) {
 	if err := os.WriteFile(input, []byte("第一章\n內容"), 0644); err != nil {
 		t.Fatal(err)
 	}
-	err := runBuild([]string{"-o", filepath.Join(dir, "novel.txt"), input})
+	err := runBuild([]string{"-config", syntheticConfig(t), "-o", filepath.Join(dir, "novel.txt"), input})
 	if err == nil || !strings.Contains(err.Error(), "output path must end with .epub") {
 		t.Fatalf("runBuild error = %v, want .epub requirement", err)
 	}
@@ -67,7 +76,7 @@ func TestBuildReaderDefaultFontIgnoresFontCSS(t *testing.T) {
 	if err := os.WriteFile(font, []byte("not a real font but should be ignored"), 0644); err != nil {
 		t.Fatal(err)
 	}
-	if err := runBuild([]string{"-o", output, "-font-type", "3", "-font", font, "-font-source", "res:///system/fonts/DroidSansFallback.ttf", input}); err != nil {
+	if err := runBuild([]string{"-config", syntheticConfig(t), "-o", output, "-font-type", "3", "-font", font, "-font-source", "res:///system/fonts/DroidSansFallback.ttf", input}); err != nil {
 		t.Fatal(err)
 	}
 	css := readEPUBEntry(t, output, "EPUB/styles/style.css")
@@ -89,7 +98,7 @@ func TestBuildCustomReaderFontSourceEmitsFontCSS(t *testing.T) {
 	if err := os.WriteFile(input, []byte("第一章\n內容"), 0644); err != nil {
 		t.Fatal(err)
 	}
-	if err := runBuild([]string{"-o", output, "-font-type", "1", "-font-source", source, input}); err != nil {
+	if err := runBuild([]string{"-config", syntheticConfig(t), "-o", output, "-font-type", "1", "-font-source", source, input}); err != nil {
 		t.Fatal(err)
 	}
 	css := readEPUBEntry(t, output, "EPUB/styles/style.css")
@@ -212,4 +221,29 @@ func readEPUBEntry(t *testing.T, path, name string) string {
 	}
 	t.Fatalf("epub entry %s not found", name)
 	return ""
+}
+
+func TestIsolatedSettings(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "setting")
+	t.Setenv("EZPUB_SETTINGS_DIR", dir)
+	if _, _, err := loadConfig(""); err == nil {
+		t.Fatal("implicit XML accepted")
+	}
+	if _, _, err := loadConfig(syntheticConfig(t)); err != nil {
+		t.Fatal(err)
+	}
+	if paths := settingReadPaths(cachedCSSName); len(paths) != 1 || paths[0] != filepath.Join(dir, cachedCSSName) {
+		t.Fatal(paths)
+	}
+	if err := writeCachedCSS("body{}"); err != nil {
+		t.Fatal(err)
+	}
+	if css, err := loadCachedCSS(true); err != nil || css != "body{}" {
+		t.Fatal(css, err)
+	}
+	for _, command := range []string{"build", "chapters"} {
+		if err := run([]string{command, "input.txt", "-config=", "-config", syntheticConfig(t)}); err == nil || !strings.Contains(err.Error(), "-config needs") {
+			t.Fatal(command, err)
+		}
+	}
 }

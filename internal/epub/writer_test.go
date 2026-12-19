@@ -618,3 +618,40 @@ func readZipEntryBytes(t *testing.T, path, name string) []byte {
 	t.Fatalf("zip entry %s not found", name)
 	return nil
 }
+
+func TestExtractTextBody(t *testing.T) {
+	for _, tc := range []struct{ name, body, want string }{
+		{"inline", "Hello <em>wide</em> <b>world</b>! 中<span>文</span>", "Hello wide world! 中文\n\n"},
+		{"blocks", "<div>intro<h4>Title</h4>\n<ul><li>A</li><li>B<br/><br/>C</li></ul>tail</div>", "intro\nTitle\nA\nB\n\nC\ntail\n\n"},
+		{"alt", `See <img alt="Fig 1"/> now<img alt=""/>`, "See Fig 1 now\n\n"},
+		{"pre", "<pre>  x  <code>y   z</code>\n\n\t<em>a</em>  b  </pre>", "  x  y   z\n\n\ta  b  \n\n"},
+		{"preMixed", "before<pre>  a<br/>  b\n</pre>after   words", "before\n  a\n  b\nafter words\n\n"},
+		{"preEmpty", "<pre> \n\t </pre>", ""},
+		{"empty", `<p> </p><img alt=" "/><br/>`, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "sample.epub")
+			file, err := os.Create(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer file.Close()
+			zw := zip.NewWriter(file)
+			for name, body := range map[string]string{"a.xhtml": "", "b.xhtml": tc.body} {
+				if err := addText(zw, name, "<html><body>"+body+"</body></html>"); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := zw.Close(); err != nil {
+				t.Fatal(err)
+			}
+			if err := file.Close(); err != nil {
+				t.Fatal(err)
+			}
+			got, err := ExtractText(path)
+			if got != tc.want || (err != nil) != (tc.want == "") {
+				t.Fatalf("got %q, err %v, want %q", got, err, tc.want)
+			}
+		})
+	}
+}

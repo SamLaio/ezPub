@@ -5,11 +5,25 @@
 ## 載入與檢查
 
 ```powershell
-.\ezpub-0.3.8-windows-amd64.exe inspect-config C:\PortableApps\easypub\config.xml
-.\ezpub-0.3.8-windows-amd64.exe build novel.txt -o novel.epub -config C:\PortableApps\easypub\config.xml
+.\ezpub-0.4.3-windows-amd64.exe inspect-config C:\PortableApps\easypub\config.xml
+.\ezpub-0.4.3-windows-amd64.exe build novel.txt -o novel.epub -config C:\PortableApps\easypub\config.xml
 ```
 
 檢查指令顯示讀入的章節正則、空行、raw HTML 與 EPUB 相關設定。支援的 CLI 選項可覆寫對應建書設定；明確指定 `-o` 可避免輸出位置受舊設定影響。
+
+## 批次與 GUI 隔離
+
+在新的 PowerShell 工作階段中使用全新目錄，並指定可信的 XML。以下範例只用內建預設值，輸出留在隔離目錄。
+
+```powershell
+$dir = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid()))
+$env:EZPUB_SETTINGS_DIR = Join-Path $dir 'setting'
+$xml = Join-Path $dir 'synthetic.xml'
+Set-Content $xml '<EasyPubConfig/>' -Encoding utf8
+& $ezpub build .\novel.txt -config $xml -lang zh-TW -o (Join-Path $dir 'book.epub')
+```
+
+設為非空路徑時，GUI 偏好、字型選擇、類別、編輯器與 CSS 快取只讀寫該目錄。此時 `build`、簡寫建書、`chapters`、`gui` 均須明示 `-config`，不搜尋本機 XML。每次需要乾淨狀態時換新目錄。此設定不限制 XML 或參數明示的外部資源。未設定環境變數時仍依序搜尋工作目錄與 `C:\PortableApps\easypub` 的 config.xml，明示空路徑會報錯。GUI 未保存語言時與 CLI 同用 zh-TW。
 
 ## 常用設定的行為
 

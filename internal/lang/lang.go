@@ -1,6 +1,6 @@
 package lang
 
-const Version = "0.4.2"
+const Version = "0.4.3"
 
 const (
 	AppName           = "ezpub"
@@ -14,11 +14,11 @@ const (
 
 const DefaultChapterRegex = `^[\s　]*[第卷][0123456789一二三四五六七八九十零〇百千两兩]*[章回部节節集卷篇話话].*|^[\s　]*Chapter\s*[0123456789]+.*|^[\s　]*[0123456789]+\s*[.．、]\s*\S.*`
 
-const Usage = `ezpub 0.4.2 - maintainable EasyPub-style ebook builder
+const Usage = `ezpub 0.4.3 - maintainable EasyPub-style ebook builder
 
 Usage:
   ezpub build input.txt -o output.epub [options]
-  ezpub gui [input.txt]
+  ezpub gui [-config path] [input.txt]
   ezpub chapters input.txt -o chapters.tsv [options]
   ezpub images image-or-dir... -o images.tsv
   ezpub txt input.epub -o output.txt
@@ -59,6 +59,7 @@ const (
 	ErrChaptersInputCount  = "chapters needs exactly one input txt file"
 	ErrTXTInputCount       = "txt needs exactly one input epub file"
 	ErrImagesInputCount    = "images needs at least one image file or directory"
+	ErrConfigPath          = "-config needs a config.xml path"
 	ErrInspectConfigCount  = "inspect-config needs a config.xml path"
 	ErrOutputMustBeEPUB    = "output path must end with .epub"
 	ErrUnsupportedEncoding = "unsupported encoding %q"
@@ -68,6 +69,8 @@ const (
 	ErrEmptyChapterPlan    = "chapter plan is empty"
 	ErrInvalidChapterPlan  = "invalid chapter plan; expected start_line<TAB>level<TAB>title<TAB>skip_heading"
 	ErrNoXHTMLText         = "no XHTML text files found in epub"
+	ErrUnclosedScript      = "unclosed <%s>: cannot safely locate following text"
+	ErrEmptyEPUBText       = "no extractable text in epub"
 	ErrFontSubsetterNeeded = "font subsetting needs tools/pyftsubset.exe, pyftsubset.exe, PATH pyftsubset, or -subset-tool"
 	ErrDuplicateFontName   = "嵌入字型的檔名重複：%s；請先改為不同檔名，避免 CSS 與包內資源混用"
 	ErrFontSubsetFailed    = "font subsetting failed: %w\n%s"

@@ -9,6 +9,23 @@ import (
 	"ezpub/internal/config"
 )
 
+func TestGUIConfig(t *testing.T) {
+	for _, args := range [][]string{{"-config", "safe.xml", "book.txt"}, {"book.txt", "--config=safe.xml"}} {
+		path, rest, err := parseGUIConfig(args)
+		if err != nil || path != "safe.xml" || !reflect.DeepEqual(rest, []string{"book.txt"}) {
+			t.Fatalf("%q: %q %q %v", args, path, rest, err)
+		}
+	}
+	for _, args := range [][]string{{"-config"}, {"-config= "}} {
+		if _, _, err := parseGUIConfig(args); err == nil {
+			t.Fatal(args)
+		}
+	}
+	if err := runGUI([]string{"-config", t.TempDir() + "/missing.xml"}); err == nil {
+		t.Fatal("missing explicit config accepted")
+	}
+}
+
 func TestInitialGUIFontType(t *testing.T) {
 	for _, tt := range []struct {
 		name   string

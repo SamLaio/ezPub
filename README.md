@@ -1,19 +1,21 @@
 # ezPub
 
-把純文字小說整理成 EPUB 的工具，提供 Windows 圖形介面與命令列。可偵測或手動編輯章節、加入封面與插圖、設定書籍資料、自訂 CSS、直排與內嵌字型，也能將 EPUB 抽出為 TXT。
+把純文字小說整理成 EPUB 的工具，提供 Windows 圖形介面與命令列。可偵測或手動編輯章節、加入封面與插圖、設定書籍資料、自訂 CSS、直排與內嵌字型，也能將 EPUB 抽出為 TXT。抽取時若無法判定未閉合腳本的結尾，會回報錯誤並保留既有 TXT。
 
 ezPub 是 EasyPub 工作流的 Go 重製版，可讀取舊 EasyPub `config.xml` 中已支援的設定。它目前只製作 EPUB，不提供 MOBI／AZW3 或 KindleGen。
 
-目前版本：**0.4.2**。版本異動見 [CHANGELOG](CHANGELOG.md)。
+目前版本：**0.4.3**。版本異動見 [CHANGELOG](CHANGELOG.md)。
 
 ## 下載與快速開始
 
-從 [Releases](https://github.com/SamLaio/ezPub/releases) 下載 Windows amd64 ZIP，完整解壓，保留執行檔旁的 `tools/` 資料夾。雙擊 `ezpub-0.4.2-windows-amd64.exe` 開啟 GUI；一般使用不需安裝 Go。
+從 [Releases](https://github.com/SamLaio/ezPub/releases) 下載 Windows amd64 ZIP，完整解壓，保留執行檔旁的 `tools/` 資料夾。雙擊 `ezpub-0.4.3-windows-amd64.exe` 開啟 GUI；一般使用不需安裝 Go。
 
 1. 開啟 TXT，確認文字編碼與書名、作者。
 2. 檢查章節清單，修正誤判或漏掉的章節。
 3. 視需要加入封面、書籍資料、版式、插圖及字型。
 4. 輸出 EPUB，再用閱讀器及外部 EPUBCheck 檢查。
+
+可用 `ezpub gui -config .\config.xml novel.txt` 指定 EasyPub 設定檔。指定的檔案無法載入時會停止啟動。批次與 GUI 隔離執行時，請搭配 [EZPUB_SETTINGS_DIR](docs/configuration.md) 和明示的 `-config`。
 
 GUI 的主要工作區包含章節、版式、字體、書籍資料、定制 CSS、插圖與高級選項。標籤可用逗號、頓號或分號分隔，分別寫入 OPF subject。
 
@@ -26,7 +28,7 @@ GUI 的主要工作區包含章節、版式、字體、書籍資料、定制 CSS
 在解壓目錄執行：
 
 ```powershell
-.\ezpub-0.4.2-windows-amd64.exe build .\novel.txt -o .\novel.epub -title "書名" -author "作者"
+.\ezpub-0.4.3-windows-amd64.exe build .\novel.txt -o .\novel.epub -title "書名" -author "作者"
 ```
 
 若檔名為 `書名 - 作者.txt`，未指定書名與作者時可由檔名拆出。舊 Big5／CP950 文字建議明確加 `-encoding big5` 或 `-encoding cp950`，避免自動辨識誤判。
@@ -64,7 +66,7 @@ Windows GUI 建置：
 ```powershell
 go install github.com/akavel/rsrc@v0.10.2
 go generate ./cmd/ezpub
-go build -ldflags="-H=windowsgui" -o .\release\ezpub-0.4.2-windows-amd64.exe .\cmd\ezpub
+go build -ldflags="-H=windowsgui" -o .\release\ezpub-0.4.3-windows-amd64.exe .\cmd\ezpub
 ```
 
 Windows 執行檔及主視窗使用嵌入的書本／書籤圖示，不需另外放置 ICO。圖示來源為專案原創的 `assets/ezpub.svg`，多尺寸 Windows 資源使用 `assets/ezpub.ico`；變更圖示或 manifest 後先重新產生 `rsrc.syso`。
@@ -80,6 +82,7 @@ GUI 版不開命令列視窗；需要查看 CLI help 時也可用 `go run`。顯
 | [Walk／The Walk Authors](https://github.com/lxn/walk) | Windows GUI 控制項與宣告式介面 | BSD-3-Clause |
 | [Win／The Win Authors](https://github.com/lxn/win) | Windows API 封裝 | BSD-3-Clause |
 | [golang.org/x/text／The Go Authors](https://pkg.go.dev/golang.org/x/text) | 文字編碼與轉換 | BSD-3-Clause |
+| [golang.org/x/net/html／The Go Authors](https://pkg.go.dev/golang.org/x/net/html) | EPUB 轉 TXT 時解析 HTML 與 XHTML 標記 | BSD-3-Clause |
 | [golang.org/x/sys／The Go Authors](https://pkg.go.dev/golang.org/x/sys) | Windows 系統呼叫相依 | BSD-3-Clause |
 | [govaluate／George Lester](https://github.com/Knetic/govaluate) | Walk 使用的運算式相依 | MIT |
 

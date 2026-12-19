@@ -7,6 +7,9 @@ import (
 )
 
 func settingReadPaths(name string) []string {
+	if dir := os.Getenv("EZPUB_SETTINGS_DIR"); dir != "" {
+		return []string{filepath.Join(dir, name)}
+	}
 	var paths []string
 	add := func(path string) {
 		path = filepath.Clean(path)
@@ -27,6 +30,9 @@ func settingReadPaths(name string) []string {
 }
 
 func settingWritePath(name string) (string, error) {
+	if dir := os.Getenv("EZPUB_SETTINGS_DIR"); dir != "" {
+		return filepath.Join(dir, name), nil
+	}
 	for _, path := range settingReadPaths(name) {
 		if info, err := os.Stat(filepath.Dir(path)); err == nil && info.IsDir() {
 			return path, nil

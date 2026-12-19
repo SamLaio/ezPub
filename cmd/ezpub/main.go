@@ -121,11 +121,11 @@ func runBuild(args []string) error {
 	)
 
 	fs.StringVar(&outPath, "o", "", "output path (.epub)")
-	fs.StringVar(&configPath, "config", "", "EasyPub config.xml path")
+	registerConfigFlag(fs, &configPath)
 	fs.StringVar(&title, "title", "", "book title")
 	fs.StringVar(&author, "author", "", "book author")
 	fs.StringVar(&translator, "translator", "", "book translator")
-	fs.StringVar(&language, "lang", "zh-TW", "book language")
+	fs.StringVar(&language, "lang", lang.DefaultLanguage, "book language")
 	fs.StringVar(&description, "description", "", "book description")
 	fs.StringVar(&publisher, "publisher", "", "book publisher")
 	fs.Var(&subjects, "subject", "book subject; can be repeated")
@@ -410,7 +410,7 @@ func runChapters(args []string) error {
 		splitCount   int
 	)
 	fs.StringVar(&outPath, "o", "", "chapter TSV output path")
-	fs.StringVar(&configPath, "config", "", "EasyPub config.xml path")
+	registerConfigFlag(fs, &configPath)
 	fs.StringVar(&title, "title", "", "book title")
 	fs.StringVar(&encodingName, "encoding", "auto", "text encoding: auto, utf-8, gbk, gb18030, big5, cp950, big5hkscs, utf-16le, utf-16be")
 	fs.StringVar(&regex, "chapter-regex", "", "chapter title regular expression")
@@ -631,10 +631,23 @@ func (m *multiFlag) Set(value string) error {
 	return nil
 }
 
+func registerConfigFlag(fs *flag.FlagSet, path *string) {
+	fs.Func("config", "EasyPub config.xml path", func(value string) error {
+		if strings.TrimSpace(value) == "" {
+			return errors.New(lang.ErrConfigPath)
+		}
+		*path = value
+		return nil
+	})
+}
+
 func loadConfig(path string) (*config.Config, string, error) {
 	if path != "" {
 		cfg, err := config.Load(path)
 		return cfg, path, err
+	}
+	if os.Getenv("EZPUB_SETTINGS_DIR") != "" {
+		return nil, "", errors.New(lang.ErrConfigPath)
 	}
 	for _, candidate := range []string{"config.xml", `C:\PortableApps\easypub\config.xml`} {
 		if _, err := os.Stat(candidate); err == nil {

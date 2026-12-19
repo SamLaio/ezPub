@@ -311,10 +311,13 @@ func runGUI(args []string) error {
 	defer debugRecover("runGUI")
 	debugLog("runGUI args=%q debug=%v", guiArgs, debugEnabled)
 
-	cfg, cfgPath, err := loadConfig("")
+	cfgPath, guiArgs, err := parseGUIConfig(guiArgs)
 	if err != nil {
-		debugLog("load config failed: %v", err)
-		cfg = config.Default()
+		return err
+	}
+	cfg, cfgPath, err := loadConfig(cfgPath)
+	if err != nil {
+		return err
 	}
 	debugLog("config path=%q", cfgPath)
 	state := newGUIState(cfg, cfgPath)
@@ -325,6 +328,28 @@ func runGUI(args []string) error {
 		state.title, state.author = splitTitleAuthor(state.title)
 	}
 	return showGUI(state)
+}
+
+func parseGUIConfig(args []string) (string, []string, error) {
+	var path string
+	var rest []string
+	for len(args) > 0 {
+		arg := args[0]
+		args = args[1:]
+		key, value, inline := strings.Cut(arg, "=")
+		if key != "-config" && key != "--config" {
+			rest = append(rest, arg)
+			continue
+		}
+		if !inline && len(args) > 0 {
+			value, args = args[0], args[1:]
+		}
+		path = strings.TrimSpace(value)
+		if path == "" {
+			return "", nil, fmt.Errorf(lang.ErrConfigPath)
+		}
+	}
+	return path, rest, nil
 }
 
 func parseGUIDebugArgs(args []string) (bool, []string) {
@@ -1280,7 +1305,7 @@ func setFontTypeRadio(fontType int, customFontRB, embeddedFontRB, defaultFontRB 
 
 func metadataTab(translatorLE, isbnLE, publisherLE **walk.LineEdit, dateDE **walk.DateEdit, subjectCB, languageCB **walk.ComboBox, rightsLE **walk.LineEdit, descriptionTE **walk.TextEdit, cfg *config.Config, prefs guiSettings, prefsOK bool) TabPage {
 	date := parseBookDate(cfg.Advanced.Date)
-	language := "zh-CN"
+	language := lang.DefaultLanguage
 	if prefsOK {
 		language = firstNonEmpty(prefs.Language, language)
 	}
